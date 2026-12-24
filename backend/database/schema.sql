@@ -1,3 +1,4 @@
+
 CREATE TABLE users (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -87,3 +88,92 @@ SET status = 'live'
 WHERE id = 2;
 
 SELECT * FROM matches;
+
+INSERT INTO matches (
+    slug,
+    name,
+    team1,
+    team2,
+    status,
+    overs_per_innings,
+    current_innings
+)
+VALUES (
+    'test',
+    'Krikbuzz Live Demo',
+    'America',
+    'Newzealand',
+    'scheduled',
+    20,
+    1
+)
+ON CONFLICT (slug) DO NOTHING;
+
+UPDATE matches
+SET status = 'live'
+WHERE id = 4;
+
+
+SELECT
+    m.id AS match_id,
+    m.slug,
+    m.status AS match_status,
+    m.current_innings,
+    i.id AS innings_id,
+    i.innings_number,
+    i.status AS innings_status,
+    i.batting_team,
+    i.total_runs,
+    i.wickets,
+    i.legal_balls
+FROM matches m
+LEFT JOIN innings i
+    ON i.match_id = m.id
+WHERE m.slug = 'test'
+ORDER BY i.innings_number;
+
+INSERT INTO innings (
+    match_id,
+    innings_number,
+    batting_team,
+    bowling_team,
+    total_runs,
+    wickets,
+    legal_balls,
+    status
+)
+SELECT
+    id,
+    1,
+    team1,
+    team2,
+    0,
+    0,
+    0,
+    'in_progress'
+FROM matches
+WHERE slug = 'test'
+AND NOT EXISTS (
+    SELECT 1
+    FROM innings
+    WHERE match_id = matches.id
+      AND innings_number = 1
+);
+
+
+SELECT
+    m.id AS match_id,
+    m.slug,
+    m.status AS match_status,
+    m.current_innings,
+    i.id AS innings_id,
+    i.innings_number,
+    i.batting_team,
+    i.bowling_team,
+    i.total_runs,
+    i.wickets,
+    i.legal_balls,
+    i.status AS innings_status
+FROM matches m
+LEFT JOIN innings i ON i.match_id = m.id
+WHERE m.slug = 'test';
