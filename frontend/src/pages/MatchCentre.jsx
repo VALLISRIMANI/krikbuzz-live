@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import Navbar from "../components/layout/Navbar";
+import BackButton from "../components/layout/BackButton";
 import { useAuth } from "../context/useAuth";
 
 import {
@@ -207,6 +208,7 @@ function MatchCentre() {
       const result = await startMatchSimulation(matchId);
 
       setSimulationRunning(true);
+      setMatch(await getMatchDetails(matchId));
       setSimulationMessage(
         result?.message || "Simulation started successfully."
       );
@@ -249,6 +251,7 @@ function MatchCentre() {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 py-8">
+        <BackButton />
 
         {loading && (
           <p className="text-slate-400">Loading match...</p>
@@ -281,6 +284,11 @@ function MatchCentre() {
                 <span className="text-sm text-slate-400">
                   Socket: {connection}
                 </span>
+
+                <div className="flex flex-wrap gap-2">
+                  <Link to={`/ai/${encodeURIComponent(matchId)}/commentary`} className="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg text-sm">AI Commentary</Link>
+                  <Link to={`/ai/${encodeURIComponent(matchId)}/chat`} className="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg text-sm">Ask AI</Link>
+                </div>
 
                 {user?.role === "admin" && (
                   <div className="flex gap-2">

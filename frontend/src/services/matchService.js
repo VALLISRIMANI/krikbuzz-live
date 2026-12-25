@@ -5,6 +5,11 @@ export const getMatches = async () => {
   return response.data.matches || [];
 };
 
+export const createMatch = async (matchData) => {
+  const response = await api.post("/matches", matchData);
+  return response.data;
+};
+
 export const getMatchDetails = async (matchId) => {
   const response = await api.get(`/matches/${matchId}`);
   return response.data.match;
