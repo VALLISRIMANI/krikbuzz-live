@@ -1,11 +1,11 @@
 const express = require("express");
-
 const {
     authenticateToken,
     authorizeRole
 } = require("../middleware/authMiddleware");
 
 const {
+    createMatch,
     getMatches,
     getMatchDetails,
     getBalls,
@@ -19,36 +19,17 @@ const {
 
 const router = express.Router();
 
-// Public match listing
+// Public match listing and ball history.
 router.get("/", getMatches);
-
-// Public ball history
 router.get("/:matchId/balls", getBalls);
 
-// Admin-only simulator
-router.post(
-    "/:matchId/simulate",
-    authenticateToken,
-    authorizeRole("admin"),
-    simulateBall
-);
+// Admin-only match creation and simulation controls.
+router.post("/", authenticateToken, authorizeRole("admin"), createMatch);
+router.post("/:matchId/simulate", authenticateToken, authorizeRole("admin"), simulateBall);
+router.post("/:matchId/start", authenticateToken, authorizeRole("admin"), startMatchSimulation);
+router.post("/:matchId/stop", authenticateToken, authorizeRole("admin"), stopMatchSimulation);
 
-// Match details
+// Keep the generic match detail route after the specific routes.
 router.get("/:matchId", getMatchDetails);
-
-// Admin-only simulation control
-router.post(
-    "/:matchId/start",
-    authenticateToken,
-    authorizeRole("admin"),
-    startMatchSimulation
-);
-
-router.post(
-    "/:matchId/stop",
-    authenticateToken,
-    authorizeRole("admin"),
-    stopMatchSimulation
-);
 
 module.exports = router;
